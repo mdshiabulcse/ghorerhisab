@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="bn"><head><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><meta charset="utf-8"><title>Cash In / Out এন্ট্রি</title>
+
+
+<style>
+body{margin:0}
+a{color:#0B6E4F}a:hover{color:#084C38}
+</style>
+</head><body><div id="root">
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; background: #F6F7F5; font-family: 'Hind Siliguri', sans-serif; color: #14201B; padding: 16px 20px 0; display: flex; flex-direction: column; gap: 14px">
+
+  <div style="display: flex; align-items: center; gap: 8px">
+    <a href="Home.dc.html" aria-label="ফিরে যান" style="width: 44px; height: 44px; border-radius: 22px; background: #FFFFFF; border: 1px solid #E1E6E3; box-sizing: border-box; display: flex; align-items: center; justify-content: center; color: #14201B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <h1 style="margin: 0; font-size: 20px; font-weight: 600">নতুন এন্ট্রি</h1>
+  </div>
+
+  <div role="tablist" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: #E8ECEA; border-radius: 14px; padding: 4px">
+    
+      <button type="button" role="tab" style="height: 42px; border: 0; border-radius: 11px; font-family: inherit; font-size: 15px; font-weight: 600; background: transparent; color: #3F4D47">Cash In</button>
+    
+      <button type="button" role="tab" style="height: 42px; border: 0; border-radius: 11px; font-family: inherit; font-size: 15px; font-weight: 600; background: #C2412D; color: #FFFFFF">Cash Out</button>
+    
+      <button type="button" role="tab" style="height: 42px; border: 0; border-radius: 11px; font-family: inherit; font-size: 15px; font-weight: 600; background: transparent; color: #3F4D47">ট্রান্সফার</button>
+    
+  </div>
+
+  <div style="background: #FFFFFF; border: 1px solid #E1E6E3; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+    <label for="amt" style="font-size: 13px; color: #5B6B64">টাকার পরিমাণ</label>
+    <div style="display: flex; align-items: center; gap: 6px">
+      <span style="font-size: 32px; font-weight: 700; color: #C2412D">৳</span>
+      <input id="amt" type="text" inputmode="decimal" value="২,০০০" style="border: 0px; outline: none; width: 100%; font-family: inherit; font-size: 34px; font-weight: 700; color: rgb(194, 65, 45); background: transparent; padding: 0px;">
+    </div>
+    <p style="margin: 0; font-size: 12px; color: #5B6B64">টিপস: ৫০০+৩০০ লিখলে নিজে থেকেই যোগ হবে</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <p style="margin: 0; font-size: 14px; font-weight: 600; color: #3F4D47">খাত</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      
+        <button type="button" style="height: 38px; padding: 0 14px; border-radius: 19px; font-family: inherit; font-size: 14px; font-weight: 500; border: 1.5px solid #CDD5D1; background: #FFFFFF; color: #14201B">খরচ</button>
+      
+        <button type="button" style="height: 38px; padding: 0 14px; border-radius: 19px; font-family: inherit; font-size: 14px; font-weight: 500; border: 1.5px solid #C2412D; background: #C2412D; color: #FFFFFF">আব্বাকে</button>
+      
+        <button type="button" style="height: 38px; padding: 0 14px; border-radius: 19px; font-family: inherit; font-size: 14px; font-weight: 500; border: 1.5px solid #CDD5D1; background: #FFFFFF; color: #14201B">স্ত্রীকে</button>
+      
+        <button type="button" style="height: 38px; padding: 0 14px; border-radius: 19px; font-family: inherit; font-size: 14px; font-weight: 500; border: 1.5px solid #CDD5D1; background: #FFFFFF; color: #14201B">বোনকে</button>
+      
+        <button type="button" style="height: 38px; padding: 0 14px; border-radius: 19px; font-family: inherit; font-size: 14px; font-weight: 500; border: 1.5px solid #CDD5D1; background: #FFFFFF; color: #14201B">বন্ধুকে</button>
+      
+        <button type="button" style="height: 38px; padding: 0 14px; border-radius: 19px; font-family: inherit; font-size: 14px; font-weight: 500; border: 1.5px solid #CDD5D1; background: #FFFFFF; color: #14201B">ধার শোধ</button>
+      
+        <button type="button" style="height: 38px; padding: 0 14px; border-radius: 19px; font-family: inherit; font-size: 14px; font-weight: 500; border: 1.5px solid #CDD5D1; background: #FFFFFF; color: #14201B">DPS কিস্তি</button>
+      
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="who" style="font-size: 13px; font-weight: 500; color: #3F4D47">কাকে / কার থেকে</label>
+      <select id="who" style="height: 48px; border: 1px solid #CDD5D1; border-radius: 12px; padding: 0 10px; font-family: inherit; font-size: 15px; background: #FFFFFF; color: #14201B"><option>আব্বা</option><option>স্ত্রী</option><option>বোন</option><option>বন্ধু রহিম</option></select>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="why" style="font-size: 13px; font-weight: 500; color: #3F4D47">কারণ</label>
+      <select id="why" style="height: 48px; border: 1px solid #CDD5D1; border-radius: 12px; padding: 0 10px; font-family: inherit; font-size: 15px; background: #FFFFFF; color: #14201B"><option>ওষুধ</option><option>মাসিক খরচ</option><option>সংসার খরচ</option><option>পড়াশোনা</option></select>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="wal" style="font-size: 13px; font-weight: 500; color: #3F4D47">ওয়ালেট</label>
+      <select id="wal" style="height: 48px; border: 1px solid #CDD5D1; border-radius: 12px; padding: 0 10px; font-family: inherit; font-size: 15px; background: #FFFFFF; color: #14201B"><option>bKash · ৳৮,৫০০</option><option>ক্যাশ · ৳৫,২০০</option><option>City Bank · ৳৩১,৫০০</option></select>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <label for="dt" style="font-size: 13px; font-weight: 500; color: #3F4D47">তারিখ ও সময়</label>
+      <input id="dt" type="text" value="আজ, রাত ১১:০২" style="height: 48px; box-sizing: border-box; border: 1px solid rgb(205, 213, 209); border-radius: 12px; padding: 0px 12px; font-family: inherit; font-size: 15px; background: rgb(255, 255, 255); color: rgb(20, 32, 27);">
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <label for="note" style="font-size: 13px; font-weight: 500; color: #3F4D47">নোট (ঐচ্ছিক)</label>
+    <input id="note" type="text" placeholder="যেমন: ডায়াবেটিসের ওষুধ, ১ মাসের" style="height: 48px; box-sizing: border-box; border: 1px solid rgb(205, 213, 209); border-radius: 12px; padding: 0px 12px; font-family: inherit; font-size: 15px; background: rgb(255, 255, 255); color: rgb(20, 32, 27);">
+  </div>
+
+  <button type="button" style="height: 48px; border: 1.5px dashed #AEB9B4; border-radius: 12px; background: transparent; font-family: inherit; font-size: 15px; color: #3F4D47; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"></path></svg>রসিদ বা ছবি যোগ করুন</button>
+
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 24px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px">
+    <button type="button" style="height: 54px; border-radius: 14px; border: 1.5px solid #C2412D; background: #FFFFFF; color: #C2412D; font-family: inherit; font-size: 15px; font-weight: 600">সেভ + আরেকটা</button>
+    <a href="Home.dc.html" style="height: 54px; border-radius: 14px; background: #C2412D; color: #FFFFFF; text-decoration: none; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600">Cash Out সেভ করুন</a>
+  </div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,34 @@
+/* GhorerHisab — Tailwind CSS v4 theme. Put in resources/css/app.css after @import "tailwindcss"; */
+@theme {
+  --font-sans: 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand: #0B6E4F;
+  --color-brand-dark: #084C38;
+  --color-brand-soft: #0E8460;
+  --color-brand-tint: #EAF4EF;
+  --color-gold: #F2B544;
+  --color-gold-ink: #6B4A10;
+  --color-gold-tint: #FFF6E5;
+  --color-gold-border: #F4D9A6;
+  --color-in: #0B7A4B;
+  --color-in-tint: #E3F3EB;
+  --color-out: #C2412D;
+  --color-out-ink: #A8361F;
+  --color-out-tint: #FBE9E5;
+  --color-ink: #14201B;
+  --color-ink-2: #3F4D47;
+  --color-ink-muted: #5B6B64;
+  --color-ink-ongreen: #CFE8DD;
+  --color-surface-bg: #F6F7F5;
+  --color-surface-card: #FFFFFF;
+  --color-surface-border: #E1E6E3;
+  --color-surface-input: #CDD5D1;
+  --color-surface-divider: #EEF1EF;
+  --color-surface-segment: #E8ECEA;
+
+  --radius-field: 14px;
+  --radius-card: 18px;
+  --radius-header: 28px;
+  --container-phone: 390px;
+  --shadow-fab: 0 6px 16px rgba(11, 110, 79, 0.35);
+}

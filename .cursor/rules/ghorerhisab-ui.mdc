@@ -1,0 +1,68 @@
+---
+description: GhorerHisab UI rules — mobile-first Vue 3 + Inertia + Tailwind screens that must match the design kit
+globs: resources/js/**/*.vue, resources/css/**/*.css, resources/views/**/*.blade.php
+alwaysApply: true
+---
+
+# GhorerHisab (ঘরের হিসাব) — UI rules
+
+You are building the UI of GhorerHisab, a family money-tracking app (cash in / cash out,
+transfers to family members with a purpose, statements, loans, DPS, credit cards).
+Stack: Laravel 12 + Inertia.js + Vue 3 (`<script setup>`) + Tailwind CSS. UI language: Bangla.
+
+## Source of truth
+- Screen images: `GhorerHisab-UI-Kit/design-kit/screens/png/*.png` (rendered at 390×844, 2x). Match them closely:
+  spacing, sizes, colours, radii, order of elements, Bangla copy.
+- Static HTML of each screen with exact inline styles: `GhorerHisab-UI-Kit/design-kit/screens/html/*.html`.
+  Read the matching file before building a screen; translate its inline styles to Tailwind.
+- Tokens: `GhorerHisab-UI-Kit/design-kit/brand/tokens.css` and `GhorerHisab-UI-Kit/design-kit/brand/tailwind.config.js`. Use the
+  named colours (`bg-brand`, `text-in`, `text-out`, `bg-surface-bg`, `text-ink-muted` …).
+  Never invent new hex values in components.
+
+## Size and layout (mobile-first)
+- Design size is **390 × 844 px**. Build for 360–430 px wide phones first.
+- Every page sits in `MobileLayout.vue`: `min-h-dvh bg-surface-bg`, content column
+  `mx-auto w-full max-w-phone` (390px). On tablets/desktop the column stays 390px wide and
+  centred, with a neutral page background (`bg-[#E8ECEA]`) around it. Do not stretch screens wide.
+- Screen side padding 20px (`px-5`), vertical gap between blocks 12–16px (`gap-3` / `gap-4`).
+- Bottom navigation is `fixed bottom-0`, height 76px, inside the 390px column
+  (`left-1/2 -translate-x-1/2 w-full max-w-phone`). Page content gets `pb-[96px]` so nothing hides
+  under it. Add `pb-[env(safe-area-inset-bottom)]` for iPhones.
+- Use `min-h-dvh`, never `h-screen`.
+
+## Components to create first (resources/js/Components/gh/)
+| Component | Notes |
+|---|---|
+| `AppLogo.vue` | inline SVG from `GhorerHisab-UI-Kit/design-kit/brand/logo/ghorerhisab-icon.svg`; props `size`, `variant` (icon, light, mono) |
+| `MobileLayout.vue` (Layouts/) | column + slot + `BottomNav` (prop `showNav`, default true) |
+| `BottomNav.vue` | 5 items: হোম, লেনদেন, centre ➕ FAB (58px circle, `shadow-fab`, raised −30px), মানুষ, আরও. Active item `text-brand font-semibold`, others `text-ink-muted`. Use Inertia `<Link>` and `route()` |
+| `AppHeader.vue` | back button (44px circle, white, border) + title 20px/600 + optional right slot |
+| `GreenHeader.vue` | `bg-brand text-white rounded-b-header px-5 pt-5 pb-6` |
+| `MoneyText.vue` | props `amount` (number), `direction` ('in'/'out'/null), `size`. Formats with Bangla digits and BD grouping: `৳ ৪৫,২০০`, prefix `+` / `−` (U+2212). Colour `text-in` / `text-out` |
+| `SegmentedTabs.vue` | track `bg-surface-segment rounded-field p-1`, active tab filled with a passed colour |
+| `ChipGroup.vue` | pill chips 38px high, selected = filled with accent colour |
+| `TextField.vue`, `SelectField.vue` | label 13–14px/500 `text-ink-2`, control 48–52px high, `rounded-field border-surface-input` |
+| `PrimaryButton.vue` | 54px high, `rounded-field`, 17px/600; variants brand / in / out / outline |
+| `WalletCard.vue`, `TransactionItem.vue`, `ProgressBar.vue`, `StatTile.vue`, `NoticeBox.vue` | as seen in the screens |
+
+## Visual rules
+- Font: Hind Siliguri everywhere (`font-sans`). Sizes: big balance 34–38px/700, screen title 20px/600,
+  card title 15–17px/600, body 15px, labels/captions 12–13px. Never below 11px.
+- Cards: `bg-white border border-surface-border rounded-card` (or `rounded-field` for small ones), no shadows.
+- Money in is green + `+`, money out is red + `−`. Never rely on colour alone.
+- Icons: `lucide-vue-next`, stroke 2, 20–24px. No emoji in the UI.
+- Every tap target ≥ 44px. Use real `<button>`, `<a>`/`<Link>`, `<label for>` + `<input>`.
+  Icon-only buttons get `aria-label` in Bangla.
+- Amount inputs: `inputmode="decimal"`, large (32–34px/700), coloured by the current mode.
+- Numbers shown to users use Bangla digits (০-৯) via one helper `toBn()` in
+  `resources/js/lib/format.js`; values sent to the server stay plain numbers.
+- Dates in Bangla: `৭ ডিসেম্বর ২০২৬`, times `রাত ৯:১০` (use a small helper; timezone Asia/Dhaka).
+
+## Code rules
+- Vue 3 `<script setup>`, Composition API. Props typed with `defineProps`.
+- Pages in `resources/js/Pages/…`, receive data from Laravel controllers as Inertia props.
+  While the backend is not ready, put sample data in `resources/js/mock/*.js` using the same
+  numbers as the design images, and keep it out of components.
+- All UI text in Bangla. Put repeated strings in `resources/js/lang/bn.js`.
+- No new UI libraries without asking. No inline `style=""` except dynamic widths (progress bars).
+- After building a screen, compare it with its PNG and list any visible differences.

@@ -1,0 +1,56 @@
+/* Hind Siliguri, self-hosted from public/fonts/ */
+@font-face { font-family: 'Hind Siliguri'; font-weight: 400; font-display: swap; src: url('/fonts/hind-siliguri-bengali-400-normal.woff2') format('woff2'); unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Hind Siliguri'; font-weight: 500; font-display: swap; src: url('/fonts/hind-siliguri-bengali-500-normal.woff2') format('woff2'); unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Hind Siliguri'; font-weight: 600; font-display: swap; src: url('/fonts/hind-siliguri-bengali-600-normal.woff2') format('woff2'); unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Hind Siliguri'; font-weight: 700; font-display: swap; src: url('/fonts/hind-siliguri-bengali-700-normal.woff2') format('woff2'); unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Hind Siliguri'; font-weight: 400; font-display: swap; src: url('/fonts/hind-siliguri-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Hind Siliguri'; font-weight: 500; font-display: swap; src: url('/fonts/hind-siliguri-latin-500-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Hind Siliguri'; font-weight: 600; font-display: swap; src: url('/fonts/hind-siliguri-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Hind Siliguri'; font-weight: 700; font-display: swap; src: url('/fonts/hind-siliguri-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* brand */
+  --gh-primary: #0B6E4F;        /* headers, primary buttons, active nav */
+  --gh-primary-dark: #084C38;   /* hover / pressed */
+  --gh-primary-soft: #0E8460;   /* chips and pills on the green header */
+  --gh-primary-tint: #EAF4EF;   /* info boxes */
+  --gh-gold: #F2B544;           /* ৳ in logo, badges, highlights */
+  --gh-gold-ink: #6B4A10;       /* text on gold-tinted boxes */
+  --gh-gold-tint: #FFF6E5;      /* due / reminder boxes */
+  --gh-gold-border: #F4D9A6;
+
+  /* money direction — always paired with + / − sign, never colour alone */
+  --gh-in: #0B7A4B;
+  --gh-in-tint: #E3F3EB;
+  --gh-out: #C2412D;
+  --gh-out-ink: #A8361F;
+  --gh-out-tint: #FBE9E5;
+
+  /* neutrals */
+  --gh-ink: #14201B;            /* body text, dark card */
+  --gh-ink-2: #3F4D47;          /* labels */
+  --gh-muted: #5B6B64;          /* captions, times (4.5:1 on white) */
+  --gh-on-green: #CFE8DD;       /* secondary text on green */
+  --gh-bg: #F6F7F5;             /* screen background */
+  --gh-surface: #FFFFFF;        /* cards, inputs */
+  --gh-border: #E1E6E3;         /* card borders */
+  --gh-input-border: #CDD5D1;   /* input / chip borders */
+  --gh-divider: #EEF1EF;        /* row dividers, progress track */
+  --gh-segment: #E8ECEA;        /* segmented control track */
+
+  /* shape & layout */
+  --gh-radius-sm: 10px;
+  --gh-radius: 14px;            /* buttons, inputs, small cards */
+  --gh-radius-lg: 18px;         /* big cards */
+  --gh-radius-header: 28px;     /* bottom corners of green header */
+  --gh-touch: 44px;             /* minimum tap size */
+  --gh-screen-w: 390px;         /* design width (mobile) */
+  --gh-gutter: 20px;            /* screen side padding */
+  --gh-nav-h: 76px;             /* bottom navigation height */
+
+  --gh-font: 'Hind Siliguri', system-ui, sans-serif;
+}
