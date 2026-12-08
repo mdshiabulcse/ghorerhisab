@@ -22,15 +22,16 @@ use Inertia\Inertia;
 
 /*
 | Hostinger / shared-hosting helpers (no SSH).
-| Set TOOLS_SECRET in .env, then open:
-|   /tools/cache-clear/{TOOLS_SECRET}
-|   /tools/optimize-clear/{TOOLS_SECRET}
+| Open (no token):
+|   /tools/cache-clear
+|   /tools/optimize-clear
+| Need TOOLS_SECRET:
 |   /tools/storage-link/{TOOLS_SECRET}
 |   /tools/migrate/{TOOLS_SECRET}
 */
 Route::prefix('tools')->name('tools.')->group(function () {
-    Route::get('/cache-clear/{token}', [ToolsController::class, 'cacheClear'])->name('cache-clear');
-    Route::get('/optimize-clear/{token}', [ToolsController::class, 'optimizeClear'])->name('optimize-clear');
+    Route::get('/cache-clear', [ToolsController::class, 'cacheClear'])->name('cache-clear');
+    Route::get('/optimize-clear', [ToolsController::class, 'optimizeClear'])->name('optimize-clear');
     Route::get('/storage-link/{token}', [ToolsController::class, 'storageLink'])->name('storage-link');
     Route::get('/migrate/{token}', [ToolsController::class, 'migrate'])->name('migrate');
 });

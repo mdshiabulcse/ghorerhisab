@@ -10,13 +10,13 @@ use Throwable;
 
 /**
  * Hostinger-friendly one-click ops URLs (no SSH).
- * Guarded by TOOLS_SECRET — never leave that empty in production.
+ * cache/optimize: open (no token). migrate/storage-link: TOOLS_SECRET required.
  */
 class ToolsController extends Controller
 {
-    public function cacheClear(Request $request, string $token): Response
+    public function cacheClear(): Response
     {
-        return $this->run($token, 'cache:clear', function () {
+        return $this->runOpen('cache:clear', function () {
             $this->ensureWritableDirs();
             Artisan::call('cache:clear');
 
@@ -24,9 +24,9 @@ class ToolsController extends Controller
         });
     }
 
-    public function optimizeClear(Request $request, string $token): Response
+    public function optimizeClear(): Response
     {
-        return $this->run($token, 'optimize:clear', function () {
+        return $this->runOpen('optimize:clear', function () {
             $this->ensureWritableDirs();
 
             // Hostinger often fails on a bundled optimize:clear — clear step by step.
@@ -68,7 +68,7 @@ class ToolsController extends Controller
 
     public function storageLink(Request $request, string $token): Response
     {
-        return $this->run($token, 'storage:link', function () {
+        return $this->runGuarded($token, 'storage:link', function () {
             $link = public_path('storage');
             $target = storage_path('app/public');
 
@@ -88,7 +88,6 @@ class ToolsController extends Controller
 
                 return trim(Artisan::output() ?: 'OK');
             } catch (Throwable $e) {
-                // Symlinks are often disabled on shared hosting — fall back to junction/copy hint.
                 if (@symlink($target, $link)) {
                     return "symlink created manually\n{$link} → {$target}";
                 }
@@ -104,7 +103,7 @@ class ToolsController extends Controller
 
     public function migrate(Request $request, string $token): Response
     {
-        return $this->run($token, 'migrate', function () {
+        return $this->runGuarded($token, 'migrate', function () {
             Artisan::call('migrate', ['--force' => true]);
 
             return Artisan::output();
@@ -112,10 +111,8 @@ class ToolsController extends Controller
     }
 
     /** @param  callable(): string  $callback */
-    private function run(string $token, string $command, callable $callback): Response
+    private function runOpen(string $command, callable $callback): Response
     {
-        $this->guard($token);
-
         try {
             $output = $callback();
 
@@ -128,6 +125,14 @@ class ToolsController extends Controller
                 500,
             );
         }
+    }
+
+    /** @param  callable(): string  $callback */
+    private function runGuarded(string $token, string $command, callable $callback): Response
+    {
+        $this->guard($token);
+
+        return $this->runOpen($command, $callback);
     }
 
     private function guard(string $token): void

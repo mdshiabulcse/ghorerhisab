@@ -21,7 +21,9 @@
 
         <!-- Scripts -->
         @routes
-        @vite(['resources/js/app.js', "resources/js/Pages/{$page['component']}.vue"])
+        {{-- Pages load via import.meta.glob in app.js — do not list each page here (breaks when a chunk is renamed). --}}
+        @vite(['resources/js/app.js'])
+
         @inertiaHead
     </head>
     <body class="font-sans antialiased bg-surface-bg text-ink">

@@ -1,14 +1,17 @@
-import html2canvas from 'html2canvas';
-import { jsPDF } from 'jspdf';
-
 /**
  * Render a DOM node (Bangla HTML) to a multi-page A4 PDF via canvas.
  * Browser fonts keep Bengali shaping intact — no DomPDF.
+ * jspdf/html2canvas are loaded on demand so Statement stays in the Vite manifest.
  */
 export async function downloadElementAsPdf(element, filename = 'statement.pdf') {
     if (!element) {
         throw new Error('PDF element missing');
     }
+
+    const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf'),
+    ]);
 
     await document.fonts?.ready?.catch?.(() => {});
 
