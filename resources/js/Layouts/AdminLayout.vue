@@ -9,8 +9,6 @@ defineProps({
 
 const page = usePage();
 const admin = computed(() => page.props.auth?.admin);
-const flashSuccess = computed(() => page.props.flash?.success);
-const flashError = computed(() => page.props.flash?.error);
 const menuOpen = ref(false);
 
 const nav = [
@@ -127,8 +125,6 @@ watch(
 
             <main class="mx-auto w-full max-w-6xl flex-grow px-3 py-4 sm:px-4 lg:px-6 lg:py-6">
                 <div class="flex flex-col gap-4">
-                    <div v-if="flashSuccess" class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{{ flashSuccess }}</div>
-                    <div v-if="flashError" class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">{{ flashError }}</div>
                     <slot />
                 </div>
             </main>

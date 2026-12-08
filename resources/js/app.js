@@ -1,6 +1,8 @@
 import '../css/app.css';
 import './bootstrap';
 
+import { bootNoteReminders } from '@/apps/bootReminders';
+import FlashToast from '@/Components/gh/FlashToast.vue';
 import { bootOfflineSync } from '@/offline/sync';
 import { bootPwaInstall } from '@/pwa/install';
 import { createInertiaApp } from '@inertiajs/vue3';
@@ -18,7 +20,11 @@ createInertiaApp({
             import.meta.glob('./Pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
-        const vueApp = createApp({ render: () => h(App, props) })
+        const vueApp = createApp({
+            render() {
+                return [h(App, props), h(FlashToast)];
+            },
+        })
             .use(plugin)
             .use(ZiggyVue)
             .mount(el);
@@ -27,6 +33,7 @@ createInertiaApp({
 
         if (props.initialPage?.props?.auth?.user) {
             bootOfflineSync();
+            bootNoteReminders(props.initialPage.props.auth.user.id);
         }
 
         if ('serviceWorker' in navigator) {

@@ -26,9 +26,9 @@ const columns = { 2: 'grid-cols-2', 3: 'grid-cols-3', 4: 'grid-cols-4' };
             type="button"
             role="tab"
             :aria-selected="model === option.value"
-            class="rounded-[11px] font-semibold transition"
+            class="min-w-0 truncate rounded-[11px] px-1 font-semibold transition"
             :class="[
-                size === 'sm' ? 'h-11 text-sm' : 'h-11 text-[15px]',
+                size === 'sm' ? 'h-11 text-[13px] sm:text-sm' : 'h-11 text-[13px] sm:text-[15px]',
                 model === option.value ? accents[option.accent ?? 'brand'] : 'bg-transparent text-ink-2',
             ]"
             @click="model = option.value"

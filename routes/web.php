@@ -15,6 +15,7 @@ use App\Http\Controllers\PurposeController;
 use App\Http\Controllers\StatementController;
 use App\Http\Controllers\ToolsController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\UtilityController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -90,6 +91,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/books/{book}/switch', [BookController::class, 'switch'])->name('books.switch');
 
     Route::get('/more', fn () => Inertia::render('More/Index'))->name('more');
+
+    Route::prefix('apps')->name('apps.')->group(function () {
+        Route::get('/', [UtilityController::class, 'index'])->name('index');
+        Route::get('/calculator', [UtilityController::class, 'calculator'])->name('calculator');
+        Route::get('/age', [UtilityController::class, 'age'])->name('age');
+        Route::get('/notes', [UtilityController::class, 'notes'])->name('notes');
+        Route::get('/puzzles', [UtilityController::class, 'puzzles'])->name('puzzles');
+        Route::get('/social', [UtilityController::class, 'social'])->name('social');
+        Route::get('/share', [UtilityController::class, 'share'])->name('share');
+    });
+
     Route::get('/security/logins', LoginHistoryController::class)->name('security.logins');
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

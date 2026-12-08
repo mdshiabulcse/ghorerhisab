@@ -7,10 +7,9 @@ use App\Models\Account;
 use App\Models\Contact;
 use App\Services\BookService;
 use App\Services\StatementService;
-use App\Support\Bn;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class StatementController extends Controller
 {
@@ -38,24 +37,9 @@ class StatementController extends Controller
         ]);
     }
 
-    public function pdf(StatementRequest $request)
+    /** PDF is generated in the browser (jsPDF) so Bangla fonts stay intact. */
+    public function pdf(): SymfonyResponse
     {
-        $book = $this->books->current($request->user());
-        [$from, $to] = $request->range();
-        $filters = $request->filters();
-
-        $statement = $this->statements->forPeriod($book, $from, $to, $filters);
-
-        $pdf = Pdf::loadView('pdf.statement', [
-            'user' => $request->user(),
-            'book' => $book,
-            'range' => Bn::range($from, $to),
-            'wallet' => $filters['account_id'] ? Account::find($filters['account_id'])?->name : null,
-            'contact' => $filters['contact_id'] ? Contact::find($filters['contact_id'])?->name : null,
-            'generatedAt' => Bn::dateTime(now()),
-            ...$statement,
-        ])->setPaper('a4');
-
-        return $pdf->download('statement-'.$from->format('Ymd').'-'.$to->format('Ymd').'.pdf');
+        return redirect()->route('statement.index');
     }
 }

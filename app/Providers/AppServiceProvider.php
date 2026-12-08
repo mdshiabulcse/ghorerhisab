@@ -2,6 +2,10 @@
 
 namespace App\Providers;
 
+use App\Events\CardLimitReached;
+use App\Events\LargeTransactionCreated;
+use App\Events\TransferCompleted;
+use App\Listeners\SendTransactionAlerts;
 use App\Listeners\SendWelcomeEmail;
 use App\Services\SystemSettingService;
 use Illuminate\Auth\Events\Registered;
@@ -28,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
         Vite::prefetch(concurrency: 3);
 
         Event::listen(Registered::class, SendWelcomeEmail::class);
+        Event::listen(TransferCompleted::class, [SendTransactionAlerts::class, 'handleTransfer']);
+        Event::listen(LargeTransactionCreated::class, [SendTransactionAlerts::class, 'handleLarge']);
+        Event::listen(CardLimitReached::class, [SendTransactionAlerts::class, 'handleCardLimit']);
 
         try {
             if (Schema::hasTable('system_settings')) {

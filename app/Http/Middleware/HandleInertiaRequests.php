@@ -50,8 +50,8 @@ class HandleInertiaRequests extends Middleware
             'books' => fn () => $user instanceof \App\Models\User ? Book::orderBy('id')->get(['id', 'name']) : [],
             'unreadCount' => fn () => $user instanceof \App\Models\User ? $user->unreadNotifications()->count() : 0,
             'flash' => [
-                'success' => fn () => $request->session()->get('success'),
-                'error' => fn () => $request->session()->get('error'),
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
             ],
         ];
     }

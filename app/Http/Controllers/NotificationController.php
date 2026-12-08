@@ -54,6 +54,6 @@ class NotificationController extends Controller
     {
         $this->settings->update($request->user(), $request->event(), $request->validated('channel'), $request->boolean('enabled'));
 
-        return back();
+        return back()->with('success', 'নোটিফিকেশন সেটিংস আপডেট হয়েছে।');
     }
 }

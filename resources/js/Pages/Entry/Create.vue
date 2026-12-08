@@ -8,6 +8,7 @@ import TextField from '@/Components/gh/TextField.vue';
 import MobileLayout from '@/Layouts/MobileLayout.vue';
 import bn from '@/lang/bn';
 import { evalAmount, formatNumber, relativeDateTime } from '@/lib/format';
+import { pushToast } from '@/lib/toast';
 import { enqueueEntry, flushPending, isOnline, refreshSnapshot } from '@/offline/sync';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { Paperclip, Plus, Trash2, X } from 'lucide-vue-next';
@@ -187,6 +188,7 @@ const clearFile = () => {
 async function submitOffline(another) {
     if (form.attachment) {
         amountError.value = 'ছবি/রসিদ সেভ করতে ইন্টারনেট লাগবে। আপাতত ছাড়া সেভ করুন।';
+        pushToast('error', amountError.value);
         return;
     }
 
@@ -201,6 +203,8 @@ async function submitOffline(another) {
         txn_at: form.txn_at,
         note: form.note || null,
     });
+
+    pushToast('success', another ? 'অফলাইনে সেভ হয়েছে। আরেকটা লিখুন।' : 'অফলাইনে সেভ হয়েছে। অনলাইন হলে সিঙ্ক হবে।');
 
     if (another) {
         amountText.value = '';
@@ -257,7 +261,7 @@ const errorText = computed(() => amountError.value || form.errors.amount);
     <Head :title="editing ? 'এন্ট্রি সম্পাদনা' : 'নতুন এন্ট্রি'" />
 
     <MobileLayout :show-nav="false">
-        <form class="flex flex-col gap-3.5 px-5 pb-[calc(110px+env(safe-area-inset-bottom))] pt-4" novalidate @submit.prevent="submit(false)">
+        <form class="flex min-w-0 flex-col gap-3 overflow-x-hidden px-4 pb-[calc(120px+env(safe-area-inset-bottom))] pt-4 sm:gap-3.5 sm:px-5" novalidate @submit.prevent="submit(false)">
             <AppHeader :title="editing ? 'এন্ট্রি সম্পাদনা' : 'নতুন এন্ট্রি'" :back="editing ? route('statement.index') : route('home')">
                 <template v-if="editing" #right>
                     <button
@@ -275,10 +279,10 @@ const errorText = computed(() => amountError.value || form.errors.amount);
 
             <SegmentedTabs v-model="mode" :options="tabs" label="এন্ট্রির ধরন" />
 
-            <div class="flex flex-col gap-0.5 rounded-card border bg-white px-4 py-3.5" :class="errorText ? 'border-out' : 'border-surface-border'">
+            <div class="flex flex-col gap-0.5 rounded-card border bg-white px-3 py-3 sm:px-4 sm:py-3.5" :class="errorText ? 'border-out' : 'border-surface-border'">
                 <label for="amount" class="text-[13px] text-ink-muted">{{ bn.labels.amount }}</label>
-                <div class="flex items-center gap-1.5">
-                    <span class="text-[32px] font-bold" :class="amountColour" aria-hidden="true">৳</span>
+                <div class="flex min-w-0 items-center gap-1.5">
+                    <span class="shrink-0 text-[28px] font-bold sm:text-[32px]" :class="amountColour" aria-hidden="true">৳</span>
                     <input
                         id="amount"
                         v-model="amountText"
@@ -288,7 +292,7 @@ const errorText = computed(() => amountError.value || form.errors.amount);
                         placeholder="০"
                         :aria-invalid="errorText ? 'true' : undefined"
                         aria-describedby="amount-help"
-                        class="w-full border-0 bg-transparent p-0 text-[34px] font-bold placeholder:text-surface-input focus:ring-0"
+                        class="min-w-0 w-full border-0 bg-transparent p-0 text-[28px] font-bold placeholder:text-surface-input focus:ring-0 sm:text-[34px]"
                         :class="amountColour"
                         @blur="commitAmount"
                         @keydown.enter.prevent="commitAmount"
@@ -298,20 +302,20 @@ const errorText = computed(() => amountError.value || form.errors.amount);
                 <p v-else id="amount-help" class="text-xs text-ink-muted">টিপস: ৫০০+৩০০ লিখলে নিজে থেকেই যোগ হবে</p>
             </div>
 
-            <div class="flex flex-col gap-2">
+            <div class="flex min-w-0 flex-col gap-2">
                 <p id="chip-label" class="text-sm font-semibold text-ink-2">খাত</p>
                 <ChipGroup v-model="chipKey" :options="chipOptions" :accent="accent" label="খাত" />
                 <p v-if="form.errors.type || form.errors.category_id" class="text-[13px] text-out">{{ form.errors.type || form.errors.category_id }}</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
                 <div class="flex min-w-0 flex-col gap-1">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[13px] font-medium text-ink-2">{{ leftSelect.label }}</span>
+                        <span class="truncate text-[13px] font-medium text-ink-2">{{ leftSelect.label }}</span>
                         <Link
                             v-if="chip?.field === 'expense_category'"
                             :href="route('categories.index')"
-                            class="flex h-8 items-center gap-0.5 text-[12px] font-semibold text-brand"
+                            class="flex h-8 shrink-0 items-center gap-0.5 text-[12px] font-semibold text-brand"
                             aria-label="নতুন খরচ যোগ"
                         >
                             <Plus :size="14" :stroke-width="2.5" aria-hidden="true" />যোগ
@@ -329,10 +333,10 @@ const errorText = computed(() => amountError.value || form.errors.amount);
 
                 <div class="flex min-w-0 flex-col gap-1">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[13px] font-medium text-ink-2">{{ bn.labels.purpose }}</span>
+                        <span class="truncate text-[13px] font-medium text-ink-2">{{ bn.labels.purpose }}</span>
                         <Link
                             :href="route('purposes.index')"
-                            class="flex h-8 items-center gap-0.5 text-[12px] font-semibold text-brand"
+                            class="flex h-8 shrink-0 items-center gap-0.5 text-[12px] font-semibold text-brand"
                             aria-label="নতুন কারণ যোগ"
                         >
                             <Plus :size="14" :stroke-width="2.5" aria-hidden="true" />যোগ
@@ -343,10 +347,10 @@ const errorText = computed(() => amountError.value || form.errors.amount);
 
                 <div class="flex min-w-0 flex-col gap-1">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-[13px] font-medium text-ink-2">{{ bn.labels.wallet }}</span>
+                        <span class="truncate text-[13px] font-medium text-ink-2">{{ bn.labels.wallet }}</span>
                         <Link
                             :href="route('wallets.create')"
-                            class="flex h-8 items-center gap-0.5 text-[12px] font-semibold text-brand"
+                            class="flex h-8 shrink-0 items-center gap-0.5 text-[12px] font-semibold text-brand"
                             aria-label="নতুন ওয়ালেট যোগ"
                         >
                             <Plus :size="14" :stroke-width="2.5" aria-hidden="true" />যোগ
@@ -368,7 +372,7 @@ const errorText = computed(() => amountError.value || form.errors.amount);
                             @click="openPicker"
                         />
                         <div
-                            class="pointer-events-none flex h-12 items-center truncate rounded-xl border bg-white px-3 text-[15px]"
+                            class="pointer-events-none flex h-12 items-center truncate rounded-xl border bg-white px-3 text-[14px] sm:text-[15px]"
                             :class="form.errors.txn_at ? 'border-out' : 'border-surface-input'"
                             aria-hidden="true"
                         >
@@ -385,7 +389,7 @@ const errorText = computed(() => amountError.value || form.errors.amount);
                 <input id="attachment" ref="fileInput" type="file" accept="image/*,application/pdf" class="sr-only" @change="onFile" />
                 <label
                     for="attachment"
-                    class="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-surface-dash text-[15px] text-ink-2"
+                    class="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-dashed border-surface-dash px-3 text-[14px] text-ink-2 sm:text-[15px]"
                 >
                     <Paperclip :size="18" :stroke-width="2" aria-hidden="true" />
                     <span class="truncate">{{ form.attachment ? form.attachment.name : 'রসিদ বা ছবি যোগ করুন' }}</span>
@@ -399,12 +403,12 @@ const errorText = computed(() => amountError.value || form.errors.amount);
                 <p v-if="form.errors.attachment" class="text-[13px] text-out">{{ form.errors.attachment }}</p>
             </div>
 
-            <div class="fixed bottom-0 left-1/2 z-20 grid w-full max-w-phone -translate-x-1/2 grid-cols-[1fr_1.4fr] gap-2.5 bg-surface-bg px-5 pb-[calc(24px+env(safe-area-inset-bottom))] pt-3">
-                <PrimaryButton v-if="!editing" :variant="`outline-${accent}`" :disabled="form.processing" @click="submit(true)">
+            <div class="fixed bottom-0 left-1/2 z-20 grid w-full max-w-phone -translate-x-1/2 grid-cols-2 gap-2 bg-surface-bg px-4 pb-[calc(16px+env(safe-area-inset-bottom))] pt-3 sm:gap-2.5 sm:px-5 sm:pb-[calc(24px+env(safe-area-inset-bottom))]">
+                <PrimaryButton v-if="!editing" size="md" :variant="`outline-${accent}`" :disabled="form.processing" class="!px-2 !text-[13px] leading-tight sm:!text-[15px]" @click="submit(true)">
                     {{ bn.actions.saveAnother }}
                 </PrimaryButton>
-                <PrimaryButton v-else variant="ghost" :href="route('statement.index')">{{ bn.actions.cancel }}</PrimaryButton>
-                <PrimaryButton type="submit" :variant="accent" :loading="form.processing">{{ saveLabel }}</PrimaryButton>
+                <PrimaryButton v-else size="md" variant="ghost" :href="route('statement.index')">{{ bn.actions.cancel }}</PrimaryButton>
+                <PrimaryButton type="submit" size="md" :variant="accent" :loading="form.processing" class="!px-2 !text-[13px] leading-tight sm:!text-[15px]">{{ saveLabel }}</PrimaryButton>
             </div>
         </form>
     </MobileLayout>

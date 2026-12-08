@@ -22,10 +22,10 @@ class ExampleTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
 
-        foreach (['home', 'transactions.create', 'statement.index', 'contacts.index', 'contacts.create', 'family.index', 'family.create', 'notifications.index', 'wallets.index', 'wallets.create', 'categories.index', 'purposes.index', 'books.index', 'loans.index', 'loans.create', 'cards.index', 'more', 'security.logins', 'profile.edit'] as $route) {
+        foreach (['home', 'transactions.create', 'statement.index', 'contacts.index', 'contacts.create', 'family.index', 'family.create', 'notifications.index', 'wallets.index', 'wallets.create', 'categories.index', 'purposes.index', 'books.index', 'loans.index', 'loans.create', 'cards.index', 'more', 'apps.index', 'apps.calculator', 'apps.age', 'apps.notes', 'apps.puzzles', 'apps.social', 'apps.share', 'security.logins', 'profile.edit'] as $route) {
             $this->get(route($route))->assertOk();
         }
 
-        $this->get(route('statement.pdf'))->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->get(route('statement.pdf'))->assertRedirect(route('statement.index'));
     }
 }

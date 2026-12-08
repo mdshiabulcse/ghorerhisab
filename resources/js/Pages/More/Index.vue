@@ -3,7 +3,7 @@ import MobileLayout from '@/Layouts/MobileLayout.vue';
 import bn from '@/lang/bn';
 import { usePwaInstall } from '@/pwa/install';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { Bell, BookOpen, ChevronRight, CreditCard, Download, HandCoins, ListTree, LogOut, ShieldCheck, Tag, User, Users, Wallet } from 'lucide-vue-next';
+import { Bell, BookOpen, ChevronRight, CreditCard, Download, HandCoins, ListTree, LogOut, ShieldCheck, Sparkles, Tag, User, Users, Wallet } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 const page = usePage();
@@ -31,6 +31,12 @@ const sections = [
         title: 'পরিবার',
         items: [
             { label: 'পরিবার ও বন্ধু (ফোন/ইমেইল)', icon: Users, href: route('family.index') },
+        ],
+    },
+    {
+        title: 'সহজ টুলস',
+        items: [
+            { label: 'ক্যালকুলেটর · বয়স · নোট · গেম · শেয়ার', icon: Sparkles, href: route('apps.index') },
         ],
     },
     {
