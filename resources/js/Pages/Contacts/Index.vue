@@ -69,6 +69,12 @@ function whatsappUrl(c) {
         <div class="flex flex-col gap-3 px-5 pt-4">
             <div class="flex items-center gap-2">
                 <h1 class="flex-grow text-xl font-semibold">মানুষ ও পরিবার</h1>
+                <Link
+                    :href="route('family.index')"
+                    class="flex h-11 items-center gap-1.5 rounded-full border border-surface-border bg-white px-3 text-[13px] font-semibold text-brand"
+                >
+                    অ্যাপ পরিবার
+                </Link>
                 <Link :href="route('contacts.create')" class="flex h-11 items-center gap-1.5 rounded-full bg-brand px-4 text-[15px] font-semibold text-white hover:bg-brand-dark">
                     <Plus :size="18" :stroke-width="2.5" aria-hidden="true" />{{ bn.actions.new }}
                 </Link>
@@ -93,8 +99,18 @@ function whatsappUrl(c) {
                         {{ initials(current.short_name) }}
                     </span>
                     <div class="min-w-0 flex-grow">
-                        <h2 class="truncate text-lg font-semibold">{{ current.short_name }}</h2>
-                        <p class="truncate text-[13px] text-ink-muted">{{ current.relation ?? 'অন্যান্য' }} · {{ toBn(year) }} সালের হিসাব</p>
+                        <div class="flex min-w-0 items-center gap-2">
+                            <h2 class="truncate text-lg font-semibold">{{ current.short_name }}</h2>
+                            <span
+                                v-if="current.linked"
+                                class="shrink-0 rounded-full bg-brand-tint px-2 py-0.5 text-[11px] font-semibold text-brand"
+                            >অ্যাপে আছেন</span>
+                        </div>
+                        <p class="truncate text-[13px] text-ink-muted">
+                            {{ current.relation ?? 'অন্যান্য' }}
+                            <template v-if="current.linked_user_name"> · {{ current.linked_user_name }}</template>
+                            · {{ toBn(year) }} সালের হিসাব
+                        </p>
                     </div>
                     <Link
                         :href="route('contacts.edit', current.id)"

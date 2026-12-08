@@ -123,4 +123,16 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Hostinger tools URLs secret
+    |--------------------------------------------------------------------------
+    |
+    | Protects /tools/* one-click routes (cache, migrate, storage:link).
+    | Leave empty to disable those URLs (they 404).
+    |
+    */
+
+    'tools_secret' => env('TOOLS_SECRET'),
+
 ];

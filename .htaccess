@@ -1,0 +1,33 @@
+# Hostinger / shared hosting: point traffic into Laravel's public/ folder
+# when document root is the project root (not public/).
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Keep Authorization header for API / Sanctum / Bearer tokens
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Already inside public — do nothing
+    RewriteRule ^public/ - [L]
+
+    # Block direct access to sensitive paths
+    RewriteRule ^(\.env|composer\.(json|lock)|artisan|phpunit\.xml|vite\.config\.js) - [F,L]
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)/ - [F,L]
+
+    # Send everything else to public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Deny hidden / env files if rewrite is unavailable
+<FilesMatch "(^\.env|^\.git|composer\.(json|lock)|artisan)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+Options -Indexes

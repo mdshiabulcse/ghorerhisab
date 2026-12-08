@@ -143,6 +143,7 @@ class TransactionService
             'txn_at' => isset($data['txn_at']) ? Carbon::parse($data['txn_at']) : ($txn->txn_at ?? now()),
             'note' => filled($data['note'] ?? null) ? trim($data['note']) : null,
             'attachment' => $data['attachment'] ?? null,
+            'client_uuid' => $data['client_uuid'] ?? $txn->client_uuid,
         ]);
     }
 

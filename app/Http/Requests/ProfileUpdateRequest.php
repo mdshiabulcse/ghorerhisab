@@ -24,20 +24,29 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'regex:/^01\d{9}$/', Rule::unique(User::class)->ignore($this->user()->id)],
+            'phone' => [
+                'required',
+                'regex:/^01\d{9}$/',
+                Rule::unique(User::class, 'phone')->ignore($this->user()->id),
+            ],
             'email' => [
                 'required',
                 'string',
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
+                Rule::unique(User::class, 'email')->ignore($this->user()->id),
             ],
         ];
     }
 
     public function messages(): array
     {
-        return ['phone.regex' => 'মোবাইল নম্বর ০১ দিয়ে শুরু করে ১১ সংখ্যার হতে হবে।'];
+        return [
+            'phone.required' => 'মোবাইল নম্বর দিতে হবে।',
+            'phone.regex' => 'মোবাইল নম্বর ০১ দিয়ে শুরু করে ১১ সংখ্যার হতে হবে।',
+            'phone.unique' => 'এই মোবাইল নম্বর অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।',
+            'email.unique' => 'এই ইমেইল অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।',
+        ];
     }
 }

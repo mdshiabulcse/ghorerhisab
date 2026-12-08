@@ -48,6 +48,8 @@ const destroy = () => {
         <form class="flex flex-col gap-4 px-5 pt-4" novalidate @submit.prevent="submit">
             <AppHeader :title="editing ? 'ওয়ালেট সম্পাদনা' : 'নতুন ওয়ালেট'" :back="route('wallets.index')" />
 
+            <NoticeBox>ওয়ালেট শুধু আপনার অ্যাকাউন্টে সেভ হয়। এখানে নাম, ধরন, লিমিট বদলাতে পারবেন।</NoticeBox>
+
             <TextField id="name" v-model="form.name" label="ওয়ালেটের নাম" placeholder="যেমন: bKash, City Bank" required :error="form.errors.name" />
 
             <div class="flex flex-col gap-2">

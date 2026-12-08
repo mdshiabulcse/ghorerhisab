@@ -1,5 +1,6 @@
 <script setup>
 import AppLogo from '@/Components/gh/AppLogo.vue';
+import InstallAppBanner from '@/Components/gh/InstallAppBanner.vue';
 import bn from '@/lang/bn';
 
 defineProps({
@@ -24,5 +25,6 @@ defineProps({
                 <slot />
             </main>
         </div>
+        <InstallAppBanner :above-nav="false" />
     </div>
 </template>

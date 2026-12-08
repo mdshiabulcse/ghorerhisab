@@ -1,6 +1,7 @@
 <script setup>
 import BottomNav from '@/Components/gh/BottomNav.vue';
 import FlashToast from '@/Components/gh/FlashToast.vue';
+import InstallAppBanner from '@/Components/gh/InstallAppBanner.vue';
 
 defineProps({
     showNav: { type: Boolean, default: true },
@@ -18,6 +19,7 @@ defineProps({
             <slot />
         </div>
         <BottomNav v-if="showNav" :active="active" />
+        <InstallAppBanner />
         <FlashToast />
     </div>
 </template>

@@ -14,3 +14,4 @@ Artisan::command('ghorerhisab:reminders', function (ReminderService $reminders) 
 })->purpose('Send loan / DPS installment and credit card bill reminders');
 
 Schedule::command('ghorerhisab:reminders')->dailyAt('09:00')->timezone('Asia/Dhaka');
+Schedule::command('ghorerhisab:prune-logs --days=15')->dailyAt('01:15')->timezone('Asia/Dhaka');

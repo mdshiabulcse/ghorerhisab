@@ -15,7 +15,7 @@ class Transaction extends Model
     use BelongsToUser, SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'book_id', 'direction', 'type', 'account_id', 'to_account_id',
+        'user_id', 'book_id', 'ref_no', 'client_uuid', 'direction', 'type', 'account_id', 'to_account_id',
         'contact_id', 'category_id', 'purpose_id', 'loan_id', 'amount', 'txn_at', 'note', 'attachment',
     ];
 

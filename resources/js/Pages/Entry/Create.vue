@@ -8,9 +8,10 @@ import TextField from '@/Components/gh/TextField.vue';
 import MobileLayout from '@/Layouts/MobileLayout.vue';
 import bn from '@/lang/bn';
 import { evalAmount, formatNumber, relativeDateTime } from '@/lib/format';
-import { Head, router, useForm } from '@inertiajs/vue3';
-import { Paperclip, Trash2, X } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import { enqueueEntry, flushPending, isOnline, refreshSnapshot } from '@/offline/sync';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Paperclip, Plus, Trash2, X } from 'lucide-vue-next';
+import { computed, onMounted, ref, watch } from 'vue';
 
 const props = defineProps({
     mode: { type: String, default: 'out' },
@@ -183,12 +184,52 @@ const clearFile = () => {
     if (fileInput.value) fileInput.value.value = '';
 };
 
+async function submitOffline(another) {
+    if (form.attachment) {
+        amountError.value = 'ছবি/রসিদ সেভ করতে ইন্টারনেট লাগবে। আপাতত ছাড়া সেভ করুন।';
+        return;
+    }
+
+    await enqueueEntry({
+        type: form.type,
+        amount: String(form.amount),
+        account_id: form.account_id,
+        to_account_id: form.to_account_id || null,
+        contact_id: form.contact_id || null,
+        category_id: form.category_id || null,
+        purpose_id: form.purpose_id || null,
+        txn_at: form.txn_at,
+        note: form.note || null,
+    });
+
+    if (another) {
+        amountText.value = '';
+        form.amount = null;
+        form.note = '';
+        form.attachment = null;
+        return;
+    }
+
+    router.visit(route('home'), { preserveState: false });
+}
+
 function submit(another = false) {
     commitAmount();
     if (amountError.value) return;
     form.another = another;
 
-    const options = { preserveScroll: true, forceFormData: !!form.attachment };
+    if (!editing.value && !isOnline()) {
+        submitOffline(another);
+        return;
+    }
+
+    const options = {
+        preserveScroll: true,
+        forceFormData: !!form.attachment,
+        onSuccess: () => {
+            refreshSnapshot();
+        },
+    };
 
     if (editing.value) {
         form.transform((data) => ({ ...data, _method: 'put' })).post(route('transactions.update', t.id), options);
@@ -196,6 +237,11 @@ function submit(another = false) {
         form.post(route('transactions.store'), options);
     }
 }
+
+onMounted(() => {
+    if (isOnline()) refreshSnapshot();
+    else flushPending();
+});
 
 function destroy() {
     if (window.confirm(bn.confirmDelete)) {
@@ -259,16 +305,55 @@ const errorText = computed(() => amountError.value || form.errors.amount);
             </div>
 
             <div class="grid grid-cols-2 gap-3">
-                <SelectField
-                    id="who"
-                    v-model="leftValue"
-                    :label="leftSelect.label"
-                    :options="leftSelect.options"
-                    :placeholder="leftSelect.placeholder"
-                    :error="form.errors[leftSelect.model]"
-                />
-                <SelectField id="why" v-model="form.purpose_id" :label="bn.labels.purpose" :options="purposes" :placeholder="bn.labels.none" :error="form.errors.purpose_id" />
-                <SelectField id="wallet" v-model="form.account_id" :label="bn.labels.wallet" :options="sourceWallets" :error="form.errors.account_id" />
+                <div class="flex min-w-0 flex-col gap-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[13px] font-medium text-ink-2">{{ leftSelect.label }}</span>
+                        <Link
+                            v-if="chip?.field === 'expense_category'"
+                            :href="route('categories.index')"
+                            class="flex h-8 items-center gap-0.5 text-[12px] font-semibold text-brand"
+                            aria-label="নতুন খরচ যোগ"
+                        >
+                            <Plus :size="14" :stroke-width="2.5" aria-hidden="true" />যোগ
+                        </Link>
+                    </div>
+                    <SelectField
+                        id="who"
+                        v-model="leftValue"
+                        label=""
+                        :options="leftSelect.options"
+                        :placeholder="leftSelect.placeholder"
+                        :error="form.errors[leftSelect.model]"
+                    />
+                </div>
+
+                <div class="flex min-w-0 flex-col gap-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[13px] font-medium text-ink-2">{{ bn.labels.purpose }}</span>
+                        <Link
+                            :href="route('purposes.index')"
+                            class="flex h-8 items-center gap-0.5 text-[12px] font-semibold text-brand"
+                            aria-label="নতুন কারণ যোগ"
+                        >
+                            <Plus :size="14" :stroke-width="2.5" aria-hidden="true" />যোগ
+                        </Link>
+                    </div>
+                    <SelectField id="why" v-model="form.purpose_id" label="" :options="purposes" :placeholder="bn.labels.none" :error="form.errors.purpose_id" />
+                </div>
+
+                <div class="flex min-w-0 flex-col gap-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[13px] font-medium text-ink-2">{{ bn.labels.wallet }}</span>
+                        <Link
+                            :href="route('wallets.create')"
+                            class="flex h-8 items-center gap-0.5 text-[12px] font-semibold text-brand"
+                            aria-label="নতুন ওয়ালেট যোগ"
+                        >
+                            <Plus :size="14" :stroke-width="2.5" aria-hidden="true" />যোগ
+                        </Link>
+                    </div>
+                    <SelectField id="wallet" v-model="form.account_id" label="" :options="sourceWallets" :error="form.errors.account_id" />
+                </div>
 
                 <div class="flex min-w-0 flex-col gap-1">
                     <label for="txn_at" class="text-[13px] font-medium text-ink-2">{{ bn.labels.dateTime }}</label>

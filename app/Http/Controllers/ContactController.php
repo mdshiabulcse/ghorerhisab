@@ -31,7 +31,11 @@ class ContactController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('Contacts/Form', ['contact' => null, 'relationTypes' => $this->relationTypes()]);
+        return Inertia::render('Contacts/Form', [
+            'contact' => null,
+            'relationTypes' => $this->relationTypes(),
+            'linkableUsers' => $this->contacts->linkableUsers(request()->user()),
+        ]);
     }
 
     public function store(ContactRequest $request): RedirectResponse
@@ -45,9 +49,16 @@ class ContactController extends Controller
     {
         Gate::authorize('update', $contact);
 
+        $contact->load('linkedUser');
+
         return Inertia::render('Contacts/Form', [
-            'contact' => $contact->only(['id', 'name', 'relation_type_id', 'phone', 'note']),
+            'contact' => [
+                ...$contact->only(['id', 'name', 'relation_type_id', 'phone', 'note', 'linked_user_id']),
+                'linked_user_name' => $contact->linkedUser?->name,
+                'linked_user_phone' => $contact->linkedUser?->phone,
+            ],
             'relationTypes' => $this->relationTypes(),
+            'linkableUsers' => $this->contacts->linkableUsers(request()->user()),
         ]);
     }
 

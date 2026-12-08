@@ -22,7 +22,7 @@ class ExampleTest extends TestCase
         $user = User::factory()->create();
         $this->actingAs($user);
 
-        foreach (['home', 'transactions.create', 'statement.index', 'contacts.index', 'contacts.create', 'notifications.index', 'wallets.index', 'wallets.create', 'books.index', 'loans.index', 'loans.create', 'cards.index', 'more', 'security.logins', 'profile.edit'] as $route) {
+        foreach (['home', 'transactions.create', 'statement.index', 'contacts.index', 'contacts.create', 'family.index', 'family.create', 'notifications.index', 'wallets.index', 'wallets.create', 'categories.index', 'purposes.index', 'books.index', 'loans.index', 'loans.create', 'cards.index', 'more', 'security.logins', 'profile.edit'] as $route) {
             $this->get(route($route))->assertOk();
         }
 

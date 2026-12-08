@@ -1,6 +1,8 @@
 import '../css/app.css';
 import './bootstrap';
 
+import { bootOfflineSync } from '@/offline/sync';
+import { bootPwaInstall } from '@/pwa/install';
 import { createInertiaApp } from '@inertiajs/vue3';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { createApp, h } from 'vue';
@@ -16,10 +18,24 @@ createInertiaApp({
             import.meta.glob('./Pages/**/*.vue'),
         ),
     setup({ el, App, props, plugin }) {
-        return createApp({ render: () => h(App, props) })
+        const vueApp = createApp({ render: () => h(App, props) })
             .use(plugin)
             .use(ZiggyVue)
             .mount(el);
+
+        bootPwaInstall();
+
+        if (props.initialPage?.props?.auth?.user) {
+            bootOfflineSync();
+        }
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }
+
+        return vueApp;
     },
     progress: {
         color: '#F2B544',

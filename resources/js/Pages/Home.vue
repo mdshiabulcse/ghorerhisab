@@ -3,23 +3,24 @@ import BookSwitcher from '@/Components/gh/BookSwitcher.vue';
 import GreenHeader from '@/Components/gh/GreenHeader.vue';
 import PrimaryButton from '@/Components/gh/PrimaryButton.vue';
 import StatTile from '@/Components/gh/StatTile.vue';
+import SyncDot from '@/Components/gh/SyncDot.vue';
 import TransactionItem from '@/Components/gh/TransactionItem.vue';
 import WalletCard from '@/Components/gh/WalletCard.vue';
 import MobileLayout from '@/Layouts/MobileLayout.vue';
 import bn from '@/lang/bn';
 import { greeting, money, relativeDateTime, toBn } from '@/lib/format';
+import { flushPending, isOnline, onOfflineChange, refreshSnapshot, viewModelFromCache } from '@/offline/sync';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Bell, CalendarDays, ChevronRight, Minus, Plus } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
-defineProps({
+const props = defineProps({
     user: { type: Object, required: true },
     book: { type: Object, required: true },
     totalBalance: { type: String, required: true },
     monthIn: { type: String, required: true },
     monthOut: { type: String, required: true },
     wallets: { type: Array, required: true },
-    // { count, total, next }: installments due this month
     dueSummary: { type: Object, default: null },
     recent: { type: Array, required: true },
 });
@@ -27,6 +28,42 @@ defineProps({
 const page = usePage();
 const unread = computed(() => page.props.unreadCount ?? 0);
 const hello = greeting();
+
+const local = ref(null);
+let stop = null;
+
+const view = computed(() => {
+    const base = {
+        totalBalance: props.totalBalance,
+        monthIn: props.monthIn,
+        monthOut: props.monthOut,
+        wallets: props.wallets,
+        recent: props.recent,
+        dueSummary: props.dueSummary,
+    };
+    if (!local.value) return base;
+    // Prefer merged cache when it has pending offline rows or we are offline.
+    if ((local.value.pendingCount ?? 0) > 0 || !isOnline()) return { ...base, ...local.value };
+    return base;
+});
+
+async function reloadLocal() {
+    local.value = await viewModelFromCache();
+}
+
+onMounted(async () => {
+    await reloadLocal();
+    if (isOnline()) {
+        await refreshSnapshot();
+        await flushPending();
+        await reloadLocal();
+    }
+    stop = onOfflineChange(async () => {
+        await reloadLocal();
+    });
+});
+
+onUnmounted(() => stop?.());
 </script>
 
 <template>
@@ -37,7 +74,10 @@ const hello = greeting();
             <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
                     <p class="text-sm text-ink-ongreen">{{ hello }},</p>
-                    <h1 class="truncate text-xl font-semibold">{{ user.name }}</h1>
+                    <h1 class="flex items-center gap-2 truncate text-xl font-semibold">
+                        {{ user.name }}
+                        <SyncDot />
+                    </h1>
                 </div>
                 <div class="flex shrink-0 items-center gap-2">
                     <BookSwitcher />
@@ -60,12 +100,12 @@ const hello = greeting();
 
             <div>
                 <p class="text-sm text-ink-ongreen">{{ bn.labels.totalBalance }}</p>
-                <p class="text-[38px] font-bold leading-[1.15]">{{ money(totalBalance) }}</p>
+                <p class="text-[38px] font-bold leading-[1.15]">{{ money(view.totalBalance) }}</p>
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
-                <StatTile :label="bn.labels.monthIn" :amount="monthIn" />
-                <StatTile :label="bn.labels.monthOut" :amount="monthOut" />
+                <StatTile :label="bn.labels.monthIn" :amount="view.monthIn" />
+                <StatTile :label="bn.labels.monthOut" :amount="view.monthOut" />
             </div>
         </GreenHeader>
 
@@ -81,14 +121,14 @@ const hello = greeting();
 
             <div class="grid grid-cols-3 gap-2.5">
                 <WalletCard
-                    v-for="wallet in wallets"
+                    v-for="wallet in view.wallets"
                     :key="wallet.id"
                     :name="wallet.name"
                     :amount="wallet.balance"
                     :href="route('statement.index', { account_id: wallet.id })"
                 />
                 <Link
-                    v-if="!wallets.length"
+                    v-if="!view.wallets.length"
                     :href="route('wallets.create')"
                     class="col-span-3 flex min-h-[64px] items-center justify-center rounded-field border-[1.5px] border-dashed border-surface-dash text-[15px] text-ink-2"
                 >
@@ -97,7 +137,7 @@ const hello = greeting();
             </div>
 
             <Link
-                v-if="dueSummary"
+                v-if="view.dueSummary"
                 :href="route('loans.index')"
                 class="flex items-center gap-3 rounded-field border border-gold-border bg-gold-tint px-3.5 py-3 text-ink"
             >
@@ -105,8 +145,8 @@ const hello = greeting();
                     <CalendarDays :size="20" :stroke-width="2" />
                 </span>
                 <span class="flex min-w-0 flex-grow flex-col">
-                    <span class="text-[15px] font-semibold">এই মাসে {{ toBn(dueSummary.count) }}টি কিস্তি · {{ money(dueSummary.total) }}</span>
-                    <span class="truncate text-[13px] text-gold-ink">পরেরটি: {{ dueSummary.next }}</span>
+                    <span class="text-[15px] font-semibold">এই মাসে {{ toBn(view.dueSummary.count) }}টি কিস্তি · {{ money(view.dueSummary.total) }}</span>
+                    <span class="truncate text-[13px] text-gold-ink">পরেরটি: {{ view.dueSummary.next }}</span>
                 </span>
                 <ChevronRight :size="18" :stroke-width="2" class="shrink-0 text-gold-ink" aria-hidden="true" />
             </Link>
@@ -120,16 +160,16 @@ const hello = greeting();
                 </div>
                 <div class="rounded-2xl border border-surface-border bg-white px-3.5">
                     <TransactionItem
-                        v-for="txn in recent"
+                        v-for="txn in view.recent"
                         :key="txn.id"
                         :title="txn.title"
-                        :subtitle="`${relativeDateTime(txn.txn_at)} · ${txn.wallet}`"
+                        :subtitle="`${relativeDateTime(txn.txn_at)} · ${txn.wallet || ''}`"
                         :amount="txn.amount"
                         :direction="txn.direction"
                         :avatar="txn.avatar"
-                        :href="route('transactions.edit', txn.id)"
+                        :href="txn.pending ? undefined : route('transactions.edit', txn.id)"
                     />
-                    <p v-if="!recent.length" class="py-6 text-center text-sm text-ink-muted">{{ bn.empty.transactions }}</p>
+                    <p v-if="!view.recent.length" class="py-6 text-center text-sm text-ink-muted">{{ bn.empty.transactions }}</p>
                 </div>
             </section>
         </div>

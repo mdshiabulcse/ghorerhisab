@@ -31,16 +31,24 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $user = $request->user();
+        // Always pin guards: admin login must not feed User-only props (books, etc.).
+        $user = $request->user('web');
+        $admin = $request->user('admin');
 
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $user?->only(['id', 'name', 'email', 'phone']),
+                'user' => $user instanceof \App\Models\User ? [
+                    ...$user->only(['id', 'name', 'email', 'phone']),
+                    'role' => $user->role?->value ?? 'general',
+                ] : null,
+                'admin' => $admin instanceof \App\Models\Admin ? $admin->only(['id', 'name', 'email']) : null,
             ],
-            'currentBook' => fn () => $user ? app(BookService::class)->current($user)->only(['id', 'name']) : null,
-            'books' => fn () => $user ? Book::orderBy('id')->get(['id', 'name']) : [],
-            'unreadCount' => fn () => $user ? $user->unreadNotifications()->count() : 0,
+            'currentBook' => fn () => $user instanceof \App\Models\User
+                ? app(BookService::class)->current($user)->only(['id', 'name'])
+                : null,
+            'books' => fn () => $user instanceof \App\Models\User ? Book::orderBy('id')->get(['id', 'name']) : [],
+            'unreadCount' => fn () => $user instanceof \App\Models\User ? $user->unreadNotifications()->count() : 0,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),

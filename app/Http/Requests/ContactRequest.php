@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Connection;
 use App\Models\Contact;
 use App\Support\Phone;
 use Illuminate\Database\Query\Builder;
@@ -21,12 +22,23 @@ class ContactRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['phone' => Phone::normalize($this->input('phone'))]);
+        $linked = $this->input('linked_user_id');
+
+        $this->merge([
+            'phone' => Phone::normalize($this->input('phone')),
+            'linked_user_id' => $linked === '' || $linked === null ? null : (int) $linked,
+        ]);
     }
 
     public function rules(): array
     {
         $userId = $this->user()->id;
+        $acceptedIds = Connection::query()
+            ->accepted()
+            ->forUser($this->user())
+            ->get()
+            ->map(fn (Connection $c) => $c->otherUser($this->user())->id)
+            ->all();
 
         return [
             'name' => ['required', 'string', 'max:100'],
@@ -36,16 +48,26 @@ class ContactRequest extends FormRequest
             ],
             'phone' => ['nullable', 'regex:/^01\d{9}$/'],
             'note' => ['nullable', 'string', 'max:255'],
+            'linked_user_id' => ['nullable', 'integer', Rule::in($acceptedIds)],
         ];
     }
 
     public function attributes(): array
     {
-        return ['name' => 'নাম', 'relation_type_id' => 'সম্পর্ক', 'phone' => 'মোবাইল নম্বর', 'note' => 'নোট'];
+        return [
+            'name' => 'নাম',
+            'relation_type_id' => 'সম্পর্ক',
+            'phone' => 'মোবাইল নম্বর',
+            'note' => 'নোট',
+            'linked_user_id' => 'অ্যাপ অ্যাকাউন্ট',
+        ];
     }
 
     public function messages(): array
     {
-        return ['phone.regex' => 'মোবাইল নম্বর ০১ দিয়ে শুরু করে ১১ সংখ্যার হতে হবে।'];
+        return [
+            'phone.regex' => 'মোবাইল নম্বর ০১ দিয়ে শুরু করে ১১ সংখ্যার হতে হবে।',
+            'linked_user_id.in' => 'শুধু গ্রহণ করা পরিবার/বন্ধু অ্যাকাউন্ট বেছে নিতে পারবেন।',
+        ];
     }
 }

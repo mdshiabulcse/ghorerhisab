@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\Direction;
 use App\Enums\TransactionType;
+use App\Models\Connection;
 use App\Models\Contact;
 use App\Models\Scopes\UserScope;
 use App\Models\Transaction;
@@ -17,14 +18,51 @@ class ContactService
 {
     public function create(User $user, array $data): Contact
     {
-        return Contact::create([...$this->attributes($data), 'user_id' => $user->id]);
+        return Contact::create([
+            ...$this->attributes($data),
+            ...$this->linkAttributes($user, $data['linked_user_id'] ?? null),
+            'user_id' => $user->id,
+        ]);
     }
 
     public function update(Contact $contact, array $data): Contact
     {
-        $contact->update($this->attributes($data));
+        $contact->update([
+            ...$this->attributes($data),
+            ...$this->linkAttributes($contact->user, $data['linked_user_id'] ?? null, $contact),
+        ]);
 
         return $contact;
+    }
+
+    /**
+     * Accepted family/friends the user may attach to a contact.
+     * Labels use the other person's real account name — never edited from this screen.
+     *
+     * @return list<array{value: int, label: string, phone: ?string, relation: ?string, connection_id: int}>
+     */
+    public function linkableUsers(User $user): array
+    {
+        return Connection::query()
+            ->accepted()
+            ->forUser($user)
+            ->with(['requester', 'addressee', 'requesterRelation', 'addresseeRelation'])
+            ->orderBy('id')
+            ->get()
+            ->map(function (Connection $connection) use ($user) {
+                $other = $connection->otherUser($user);
+                $relation = $connection->relationFor($user)?->name;
+
+                return [
+                    'value' => $other->id,
+                    'label' => collect([$other->name, $relation, $other->phone])->filter()->implode(' · '),
+                    'phone' => $other->phone,
+                    'relation' => $relation,
+                    'connection_id' => $connection->id,
+                ];
+            })
+            ->values()
+            ->all();
     }
 
     public function delete(Contact $contact): void
@@ -46,7 +84,7 @@ class ContactService
         $from = Carbon::create($year, 1, 1, 0, 0, 0, config('app.timezone'));
         $to = $from->copy()->addYear();
 
-        $contacts = Contact::ownedBy($user)->with('relationType')->orderBy('id')->get();
+        $contacts = Contact::ownedBy($user)->with(['relationType', 'linkedUser'])->orderBy('id')->get();
 
         $base = fn () => Transaction::query()
             ->withoutGlobalScope(UserScope::class)
@@ -95,6 +133,9 @@ class ContactService
                 'note' => $contact->note,
                 'relation' => $contact->relationType?->name,
                 'group' => $contact->relationType?->group?->value ?? 'other',
+                'linked' => $contact->isLinked(),
+                'linked_user_id' => $contact->linked_user_id,
+                'linked_user_name' => $contact->linkedUser?->name,
                 'given' => $given,
                 'received' => Money::normalize((string) ($t->received ?? '0')),
                 'receivable' => Money::normalize((string) ($t->receivable ?? '0')),
@@ -111,6 +152,45 @@ class ContactService
             'relation_type_id' => $data['relation_type_id'] ?? null,
             'phone' => Phone::normalize($data['phone'] ?? null),
             'note' => $data['note'] ?? null,
+        ];
+    }
+
+    /** @return array{linked_user_id: ?int, connection_id: ?int} */
+    private function linkAttributes(User $user, mixed $linkedUserId, ?Contact $current = null): array
+    {
+        if ($linkedUserId === null || $linkedUserId === '' || $linkedUserId === '0' || $linkedUserId === 0) {
+            return ['linked_user_id' => null, 'connection_id' => null];
+        }
+
+        $linkedUserId = (int) $linkedUserId;
+
+        if ($linkedUserId === (int) $user->id) {
+            throw ValidationException::withMessages(['linked_user_id' => 'নিজের অ্যাকাউন্ট এখানে যোগ করা যাবে না।']);
+        }
+
+        $connection = Connection::query()
+            ->accepted()
+            ->forUser($user)
+            ->with(['requester', 'addressee'])
+            ->get()
+            ->first(fn (Connection $c) => (int) $c->otherUser($user)->id === $linkedUserId);
+
+        if (! $connection) {
+            throw ValidationException::withMessages(['linked_user_id' => 'শুধু গ্রহণ করা পরিবার/বন্ধু অ্যাকাউন্ট বেছে নিতে পারবেন।']);
+        }
+
+        $taken = Contact::ownedBy($user)
+            ->where('linked_user_id', $linkedUserId)
+            ->when($current, fn ($q) => $q->where('id', '!=', $current->id))
+            ->exists();
+
+        if ($taken) {
+            throw ValidationException::withMessages(['linked_user_id' => 'এই অ্যাকাউন্ট ইতিমধ্যে অন্য মানুষের সাথে যুক্ত।']);
+        }
+
+        return [
+            'linked_user_id' => $linkedUserId,
+            'connection_id' => $connection->id,
         ];
     }
 }
