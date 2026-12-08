@@ -35,12 +35,28 @@ class UserErrorLogService
                 'method' => $request?->method(),
                 'ip' => $request?->ip(),
                 'context' => [
-                    'guard' => Auth::guard('web')->check() ? 'web' : (Auth::guard('admin')->check() ? 'admin' : null),
+                    'guard' => $this->activeGuard(),
                 ],
             ]);
         } catch (Throwable) {
             // Never break the app while logging errors.
         }
+    }
+
+    private function activeGuard(): ?string
+    {
+        try {
+            if (Auth::guard('web')->check()) {
+                return 'web';
+            }
+            if (config('auth.guards.admin') && Auth::guard('admin')->check()) {
+                return 'admin';
+            }
+        } catch (Throwable) {
+            //
+        }
+
+        return null;
     }
 
     /**

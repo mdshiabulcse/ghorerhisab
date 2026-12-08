@@ -32,8 +32,8 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         // Always pin guards: admin login must not feed User-only props (books, etc.).
-        $user = $request->user('web');
-        $admin = $request->user('admin');
+        $user = $this->guardUser($request, 'web');
+        $admin = $this->guardUser($request, 'admin');
 
         return [
             ...parent::share($request),
@@ -54,5 +54,18 @@ class HandleInertiaRequests extends Middleware
                 'error' => $request->session()->get('error'),
             ],
         ];
+    }
+
+    private function guardUser(\Illuminate\Http\Request $request, string $guard): mixed
+    {
+        try {
+            if (! config("auth.guards.{$guard}")) {
+                return null;
+            }
+
+            return $request->user($guard);
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
     }
 }
